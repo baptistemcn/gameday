@@ -91,6 +91,7 @@ Tests sit next to the code (`*.test.ts`) and use recorded fixtures, never the ne
 | `develop` (default, integration) | | |
 | `master` (released code, tags) | | |
 | `feature/GD-<n>` | `develop` | `develop` |
+| `chore/GD-<n>` (tooling, configuration) | `develop` | `develop` |
 | `release/x.y.z` | `develop` | `master`, then `develop` |
 | `hotfix/GD-<n>` | `master` | `master`, then `develop` |
 
