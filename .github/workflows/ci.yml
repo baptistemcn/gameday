@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node .claude/hooks/test-hooks.mjs
+
+  conventions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Branch, title, commits and attribution
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          attribution='^[[:space:]]*co-authored-by:|generated with .{0,3}claude|claude-session:|claude\.ai/code/'
+          types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+
+          case "$HEAD_REF" in
+            feature/GD-* | hotfix/GD-*)
+              key="${HEAD_REF#*/}"
+              [[ "$HEAD_REF" =~ ^(feature|hotfix)/GD-[1-9][0-9]*$ ]] || fail "Bad branch name."
+              [[ "$TITLE" == "$key "* ]] || fail "PR title must start with '$key '."
+              ;;
+            release/*)
+              [[ "$HEAD_REF" =~ ^release/[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Bad branch name."
+              [[ "$TITLE" == "chore(release): ${HEAD_REF#release/}" ]] || fail "Bad release title."
+              ;;
+            *) fail "Branch must be feature/GD-<n>, hotfix/GD-<n> or release/x.y.z." ;;
+          esac
+
+          if grep -qiE "$attribution" <<<"$TITLE"$'\n'"$BODY"; then
+            fail "Attribution in the pull request."
+          fi
+          if git log --format=%B "$BASE_SHA..$HEAD_SHA" | grep -qiE "$attribution"; then
+            fail "Attribution in a commit message."
+          fi
+          while IFS= read -r subject; do
+            [[ "$subject" =~ ^($types)(\([a-z0-9-]+\))?!?:\ .+ ]] || fail "Not a Conventional Commit: $subject"
+            [[ ! "$subject" =~ [[:upper:]] ]] || fail "Commit subject must be lowercase: $subject"
+            [[ "$subject" != *. ]] || fail "Commit subject ends with a period: $subject"
+          done < <(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA")
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Steps are skipped until the project is initialized.
+      - if: hashFiles('package.json') != ''
+        uses: pnpm/action-setup@v6
+      - if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: hashFiles('package.json') != ''
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec biome check .
+          pnpm exec tsc --noEmit
+          pnpm exec vitest run
