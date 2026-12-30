@@ -1,0 +1,25 @@
+#!/bin/sh
+# No direct push to protected branches, no force push, no moving a published tag.
+zero=0000000000000000000000000000000000000000
+
+while read -r _ local_sha remote_ref remote_sha; do
+  # A ref that does not exist on the remote yet is always accepted.
+  [ "$remote_sha" = "$zero" ] && continue
+
+  case "$remote_ref" in
+    refs/heads/develop | refs/heads/master | refs/heads/main)
+      echo "pre-push: direct push to ${remote_ref#refs/heads/} is not allowed. Open a pull request." >&2
+      exit 1
+      ;;
+    refs/tags/*)
+      echo "pre-push: a published tag cannot be moved or deleted." >&2
+      exit 1
+      ;;
+  esac
+
+  [ "$local_sha" = "$zero" ] && continue # deleting a working branch
+  if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    echo "pre-push: force push is not allowed." >&2
+    exit 1
+  fi
+done
