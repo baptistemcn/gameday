@@ -96,6 +96,7 @@ Tests sit next to the code (`*.test.ts`) and use recorded fixtures, never the ne
 | `hotfix/GD-<n>` | `master` | `master`, then `develop` |
 
 - One branch and one pull request per ticket. Releases have no ticket.
+- Ticket numbers have at least two digits: `GD-02`, `GD-12` (`GD-1` predates this).
 - Never commit or push directly to `develop` or `master`; never force push.
 - Conventional Commits without the ticket key: `feat(calendar): add stadium to events`.
   The subject is entirely lowercase (acronyms included), with no final period.
