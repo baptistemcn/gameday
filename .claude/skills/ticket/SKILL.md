@@ -17,7 +17,7 @@ Tickets live only in `docs/tickets/` (no GitHub issues). Statuses: `todo`,
 4. Number them after the highest existing `GD-<n>`, with at least two digits (`GD-02`),
    and create one file each from [template.md](template.md), status `todo`.
 
-Ticket files are committed on a `feature/GD-<n>` branch, like any change: the files of a
+Ticket files are committed on a `feature/GD-<n>` or `chore/GD-<n>` branch, like any change: the files of a
 new version can travel with its first ticket.
 
 ## start
