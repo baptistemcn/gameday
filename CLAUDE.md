@@ -30,15 +30,16 @@ Stack: strict TypeScript, pnpm (single package), Biome, Vitest, Zod.
 
 ## Commands
 
-The project is not initialized yet; these scripts are created by the initialization
-ticket, which must also set `packageManager` in `package.json` (CI needs it).
+Node version in `.nvmrc`, pnpm version in `packageManager`. Node runs the TypeScript
+sources directly (no build step): relative imports use the `.ts` extension.
 
 ```sh
 pnpm install
 pnpm lint        # biome check .
+pnpm format      # biome check --write .
 pnpm typecheck   # tsc --noEmit
 pnpm test        # vitest run
-node .claude/hooks/test-hooks.mjs      # guard tests (works today)
+node .claude/hooks/test-hooks.mjs      # guard tests
 git config core.hooksPath .githooks    # once per clone
 ```
 
