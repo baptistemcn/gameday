@@ -44,16 +44,31 @@ git config core.hooksPath .githooks    # once per clone
 
 ## Structure
 
+The code is organized by business domain. Each data source lives under the domain it
+feeds, behind an interface owned by that domain (adapter pattern).
+
 ```text
-src/espn/          ESPN client, Zod schemas, mapping to domain types
-src/calendar/      .ics generation
-src/broadcasters/  time-slot rules and manual overrides (v0.3)
-src/config/        followed teams
-src/main.ts        entry point
-docs/tickets/      GD-<n>.md, the single source of truth for work
-.claude/           settings, hooks, skills
-.githooks/         git hooks
+src/games/              what a game is
+  game.ts
+  game-source.ts        interface the sources implement
+  sources/espn/         ESPN client, Zod schemas, mapping
+src/teams/              followed teams (config file source in v0.4)
+src/broadcasters/       who airs a game in France (v0.3): rules and manual overrides
+src/calendar/           turns games into events
+  ics/                  output format
+src/main.ts             picks the sources and connects the domains
+docs/tickets/           GD-<n>.md, the single source of truth for work
+.claude/                settings, hooks, skills
+.githooks/              git hooks
 ```
+
+- Each domain has one public entry point (`index.ts`); other domains import only that,
+  never a `sources/` folder. Only `main.ts` may pick a source.
+- Dependencies go one way, without cycles: `calendar` uses `games` and `broadcasters`,
+  `broadcasters` uses `games`, `games` uses `teams`.
+- Domains call each other directly (no event bus). Prefer pure functions; no factory or
+  dependency injection container.
+- Create a domain only in the version that needs it.
 
 Tests sit next to the code (`*.test.ts`) and use recorded fixtures, never the network.
 
@@ -69,7 +84,7 @@ Tests sit next to the code (`*.test.ts`) and use recorded fixtures, never the ne
 
 ## Code rules
 
-- Only `src/espn/` knows the ESPN format. Validate every response with Zod.
+- Only `src/games/sources/espn/` knows the ESPN format. Validate every response with Zod.
 - Each game has a stable ID derived from the ESPN event ID, never from date or teams.
 - Never publish an empty or abnormally incomplete calendar: fail the run and keep the
   previously published file. The threshold is set in the v0.2 plan.
