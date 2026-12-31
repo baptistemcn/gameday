@@ -57,8 +57,11 @@ function guard(tool, input, cwd = feature) {
 }
 
 const bash = (wanted, command, cwd) =>
-  expect(`${command.replaceAll("\n", "\\n")}${cwd === develop ? " (on develop)" : ""}`,
-    guard("Bash", { command }, cwd), wanted);
+  expect(
+    `${command.replaceAll("\n", "\\n")}${cwd === develop ? " (on develop)" : ""}`,
+    guard("Bash", { command }, cwd),
+    wanted,
+  );
 const tool = (wanted, name, input) =>
   expect(`${name} ${JSON.stringify(input)}`, guard(name, input), wanted);
 
@@ -144,8 +147,11 @@ tool("ask", "Edit", { file_path: ".github/workflows/ci.yml", old_string: "a", ne
 tool("ask", "Write", { file_path: "package.json", content: '{"dependencies":{"zod":"4"}}' });
 tool("pass", "Write", { file_path: "package.json", content: '{"name":"y","dependencies":{}}' });
 expect("Monitor is inspected", guard("Monitor", { command: "rm -rf x" }), "deny");
-expect("terminal is inspected",
-  guard("mcp__terminal__run_in_terminal", { command: "git push -f" }), "deny");
+expect(
+  "terminal is inspected",
+  guard("mcp__terminal__run_in_terminal", { command: "git push -f" }),
+  "deny",
+);
 
 // Format and Stop hooks, with stand-in tools
 function hook(script, root, event) {
@@ -203,16 +209,28 @@ expect("git: lowercase ticket key is rejected", commit("docs: align gd-04") !== 
 expect("git: final period is rejected", commit("feat: x.") !== 0, true);
 expect("git: free-form subject is rejected", commit("add x") !== 0, true);
 expect("git: uppercase in the body passes", commit("feat(calendar): x\n\nUses ESPN."), 0);
-expect("git: push of a feature branch passes",
-  git(clone, "push", "-q", "origin", "feature/GD-9").status, 0);
+expect(
+  "git: push of a feature branch passes",
+  git(clone, "push", "-q", "origin", "feature/GD-9").status,
+  0,
+);
 git(clone, "commit", "-q", "--amend", "--allow-empty", "-m", "feat: rewritten");
-expect("git: force push is rejected",
-  git(clone, "push", "-q", "--force", "origin", "feature/GD-9").status !== 0, true);
-expect("git: direct push to master is rejected",
-  git(clone, "push", "-q", "origin", "feature/GD-9:master").status !== 0, true);
+expect(
+  "git: force push is rejected",
+  git(clone, "push", "-q", "--force", "origin", "feature/GD-9").status !== 0,
+  true,
+);
+expect(
+  "git: direct push to master is rejected",
+  git(clone, "push", "-q", "origin", "feature/GD-9:master").status !== 0,
+  true,
+);
 git(clone, "switch", "-q", "develop");
-expect("git: merge into develop is rejected",
-  git(clone, "merge", "--no-ff", "-q", "feature/GD-9").status !== 0, true);
+expect(
+  "git: merge into develop is rejected",
+  git(clone, "merge", "--no-ff", "-q", "feature/GD-9").status !== 0,
+  true,
+);
 
 rmSync(sandbox, { recursive: true, force: true });
 console.log(`${total - failed}/${total} cases passed`);

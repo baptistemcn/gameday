@@ -286,18 +286,43 @@ function checkGuardedPaths(command, words, redirects) {
   const args = words.slice(1);
   if (!args.some((a) => GUARDED_PATH.test(a))) return;
   const readOnly =
-    ["cat", "ls", "grep", "rg", "head", "tail", "less", "wc", "diff", "stat", "node", "read"].includes(
-      command,
-    ) ||
-    (command === "git" && ["add", "diff", "log", "show", "status", "blame", "commit", "config"].includes(args[0])) ||
+    [
+      "cat",
+      "ls",
+      "grep",
+      "rg",
+      "head",
+      "tail",
+      "less",
+      "wc",
+      "diff",
+      "stat",
+      "node",
+      "read",
+    ].includes(command) ||
+    (command === "git" &&
+      ["add", "diff", "log", "show", "status", "blame", "commit", "config"].includes(args[0])) ||
     (command === "sed" && !args.some((a) => a.startsWith("-i"))) ||
     (command === "find" && !args.some((a) => a === "-delete" || a.startsWith("-exec")));
   if (!readOnly) ask("This command may change workflows or guard configuration.");
 }
 
 const WRAPPERS = [
-  "sudo", "env", "command", "builtin", "exec", "nohup", "nice", "time", "timeout",
-  "stdbuf", "xargs", "rtk", "noglob", "corepack", "caffeinate",
+  "sudo",
+  "env",
+  "command",
+  "builtin",
+  "exec",
+  "nohup",
+  "nice",
+  "time",
+  "timeout",
+  "stdbuf",
+  "xargs",
+  "rtk",
+  "noglob",
+  "corepack",
+  "caffeinate",
 ];
 const KEYWORDS = ["then", "do", "else", "elif", "if", "while", "until", "!", "{", "}"];
 const OPTIONS_WITH_VALUE = ["-u", "-n", "-I", "-P", "-L", "-s", "-E", "-d"];
@@ -375,7 +400,9 @@ function checkCommand(command, context, depth = 0) {
 }
 
 function checkAttribution(command) {
-  const writesText = /\bgit\b[^\n]*\b(commit|merge|tag|notes)\b|\bgh\s+(pr|release)\b/.test(command);
+  const writesText = /\bgit\b[^\n]*\b(commit|merge|tag|notes)\b|\bgh\s+(pr|release)\b/.test(
+    command,
+  );
   if (writesText && ATTRIBUTION.some((pattern) => pattern.test(command)))
     deny("No signature or attribution in commits or pull requests.");
 }
