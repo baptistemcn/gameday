@@ -63,6 +63,7 @@ jobs:
             [[ "$subject" =~ ^($types)(\([a-z0-9-]+\))?!?:\ .+ ]] || fail "Not a Conventional Commit: $subject"
             [[ ! "$subject" =~ [[:upper:]] ]] || fail "Commit subject must be lowercase: $subject"
             [[ "$subject" != *. ]] || fail "Commit subject ends with a period: $subject"
+            [[ ! "$subject" =~ (^|[^a-z0-9])gd-[0-9]+ ]] || fail "Ticket key in a commit: $subject"
           done < <(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA")
 
   quality:

@@ -199,6 +199,7 @@ expect("git: commit on a feature branch passes", commit("feat: x"), 0);
 expect("git: attribution is rejected", commit("feat: x\n\nCo-Authored-By: A <a@b.c>") !== 0, true);
 expect("git: uppercase subject is rejected", commit("feat: Add x") !== 0, true);
 expect("git: ticket key in subject is rejected", commit("feat: GD-9 x") !== 0, true);
+expect("git: lowercase ticket key is rejected", commit("docs: align gd-04") !== 0, true);
 expect("git: final period is rejected", commit("feat: x.") !== 0, true);
 expect("git: free-form subject is rejected", commit("add x") !== 0, true);
 expect("git: uppercase in the body passes", commit("feat(calendar): x\n\nUses ESPN."), 0);
