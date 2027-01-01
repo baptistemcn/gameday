@@ -1,21 +1,13 @@
 # gameday (code name)
 
+Architecture, code and data rules are in `.claude/rules/`.
+
 ## Goal
 
 A French NFL and College Football fan's game calendar. A program fetches the followed
 teams' games and publishes an `.ics` file to subscribe to: date, time, stadium, French
 TV channels and streaming platforms (free and paid, list them all). Other people will
 subscribe to it.
-
-## Architecture
-
-GitHub Actions every 6 h → fetch → filter followed teams → build `.ics` → publish to
-GitHub Pages. No website and no database for now.
-
-The schedule runs from `develop` (default branch); the publish workflow must check out
-`master`, so subscribers only get released code.
-
-Stack: strict TypeScript, pnpm (single package), Biome, Vitest, Zod.
 
 ## Roadmap
 
@@ -31,8 +23,7 @@ Stack: strict TypeScript, pnpm (single package), Biome, Vitest, Zod.
 ## Commands
 
 Node version in `.nvmrc`, pnpm version in `packageManager`. Node runs the TypeScript
-sources directly (no build step): imports use the `.ts` extension, and
-reach another folder through `#/` (`#/teams/index.ts`), never `../`.
+sources directly (no build step).
 
 ```sh
 pnpm install
@@ -43,53 +34,6 @@ pnpm test        # vitest run
 node .claude/hooks/test-hooks.mjs      # guard tests
 git config core.hooksPath .githooks    # once per clone
 ```
-
-## Structure
-
-The code is organized by business domain. Each data source lives under the domain it
-feeds, behind an interface owned by that domain (adapter pattern).
-
-```text
-src/games/              what a game is
-  game.ts
-  game-source.ts        interface the sources implement
-  sources/espn/         ESPN client, Zod schemas, mapping
-src/teams/              followed teams (config file source in v0.4)
-src/broadcasters/       who airs a game in France (v0.3): rules and manual overrides
-src/calendar/           turns games into events
-  ics/                  output format
-src/main.ts             picks the sources and connects the domains
-docs/tickets/           GD-<n>.md, the single source of truth for work
-.claude/                settings, hooks, skills
-.githooks/              git hooks
-```
-
-- Each domain has one public entry point (`index.ts`); other domains import only that,
-  never a `sources/` folder. Only `main.ts` may pick a source.
-- Dependencies go one way, without cycles: `calendar` uses `games` and `broadcasters`,
-  `broadcasters` uses `games`, `games` uses `teams`.
-- Domains call each other directly (no event bus). Prefer pure functions; no factory or
-  dependency injection container.
-- Create a domain only in the version that needs it.
-
-Tests sit next to the code (`*.test.ts`) and use recorded fixtures, never the network.
-
-## Data
-
-- Unofficial ESPN API, e.g.
-  `https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/kc/schedule?season=2026`
-- Dates are UTC. `"timeValid": false` means the kickoff time is not set.
-- That call returns the regular season only. Open point: playoffs.
-- A season spans two calendar years (January games belong to the previous season):
-  compute it, do not hardcode it.
-- No reliable per-game French broadcaster source: time-slot rules plus manual overrides.
-
-## Code rules
-
-- Only `src/games/sources/espn/` knows the ESPN format. Validate every response with Zod.
-- Each game has a stable ID derived from the ESPN event ID, never from date or teams.
-- Never publish an empty or abnormally incomplete calendar: fail the run and keep the
-  previously published file. The threshold is set in the v0.2 plan.
 
 ## Working rules
 
