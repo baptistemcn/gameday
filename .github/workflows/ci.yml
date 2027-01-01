@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
       - run: node .claude/hooks/test-hooks.mjs
 
   conventions:
@@ -63,6 +63,7 @@ jobs:
             [[ "$subject" =~ ^($types)(\([a-z0-9-]+\))?!?:\ .+ ]] || fail "Not a Conventional Commit: $subject"
             [[ ! "$subject" =~ [[:upper:]] ]] || fail "Commit subject must be lowercase: $subject"
             [[ "$subject" != *. ]] || fail "Commit subject ends with a period: $subject"
+            [[ ! "$subject" =~ (^|[^a-z0-9])gd-[0-9]+ ]] || fail "Ticket key in a commit: $subject"
           done < <(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA")
 
   quality:
@@ -75,7 +76,7 @@ jobs:
       - if: hashFiles('package.json') != ''
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
       - if: hashFiles('package.json') != ''
         run: |
