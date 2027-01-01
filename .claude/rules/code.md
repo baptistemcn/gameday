@@ -7,3 +7,5 @@
 - Imports use the `.ts` extension, and reach another folder through `#/`
   (`#/teams/index.ts`), never `../`.
 - Tests sit next to the code (`*.test.ts`) and use recorded fixtures, never the network.
+- No comments in the code: make names explicit, and put explanations in `docs/`.
+- Space the code out: separate logical steps with blank lines.
