@@ -1,4 +1,4 @@
-import type { Team } from "../teams/index.ts";
+import type { Team } from "#teams/index.ts";
 
 export type Venue = {
   name: string;

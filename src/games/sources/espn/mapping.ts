@@ -1,5 +1,5 @@
-import type { Team } from "../../../teams/index.ts";
-import type { Game, Venue } from "../../game.ts";
+import type { Game, Venue } from "#games/game.ts";
+import type { Team } from "#teams/index.ts";
 import type { EspnEvent } from "./schema.ts";
 
 export function toGame(event: EspnEvent): Game {

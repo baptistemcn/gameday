@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { chiefs } from "../../../teams/index.ts";
+import { chiefs } from "#teams/index.ts";
 import { espnGameSource } from "./espn-game-source.ts";
 
 const fixture = (name: string) =>
