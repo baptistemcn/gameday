@@ -32,7 +32,7 @@ Stack: strict TypeScript, pnpm (single package), Biome, Vitest, Zod.
 
 Node version in `.nvmrc`, pnpm version in `packageManager`. Node runs the TypeScript
 sources directly (no build step): imports use the `.ts` extension, and
-reach another folder through `#` (`#teams/index.ts`), never `../`.
+reach another folder through `#/` (`#/teams/index.ts`), never `../`.
 
 ```sh
 pnpm install

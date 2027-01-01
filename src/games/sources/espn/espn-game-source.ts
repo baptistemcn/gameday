@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { Game } from "#games/game.ts";
-import type { GameSource } from "#games/game-source.ts";
-import type { Team } from "#teams/index.ts";
+import type { Game } from "#/games/game.ts";
+import type { GameSource } from "#/games/game-source.ts";
+import type { Team } from "#/teams/index.ts";
 import { toGame } from "./mapping.ts";
 import { scheduleSchema } from "./schema.ts";
 
