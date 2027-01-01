@@ -1,5 +1,4 @@
 export type Team = {
-  /** NFL abbreviation, such as "KC". */
   abbreviation: string;
   name: string;
 };

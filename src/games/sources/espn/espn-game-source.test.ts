@@ -6,7 +6,6 @@ import { espnGameSource } from "./espn-game-source.ts";
 const fixture = (name: string) =>
   JSON.parse(readFileSync(new URL(`./__fixtures__/${name}.json`, import.meta.url), "utf8"));
 
-/** Answers the regular season call with the first body and the playoff call with the second. */
 function stubEspn(regular: unknown, postseason: unknown) {
   const fetchStub = vi.fn(async (url: string) =>
     Response.json(url.endsWith("seasontype=3") ? postseason : regular),
@@ -60,7 +59,6 @@ describe("espnGameSource", () => {
   });
 
   it("includes playoff games in kickoff order", async () => {
-    // Recorded from two different seasons, and answered in reverse order on purpose.
     stubEspn(fixture("postseason"), fixture("regular-season"));
 
     const games = await espnGameSource.fetchGames(chiefs, 2024);

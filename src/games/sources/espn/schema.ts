@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// Only the fields the mapping reads: ESPN can add others without breaking anything.
-
 const competitorSchema = z.object({
   homeAway: z.enum(["home", "away"]),
   team: z.object({ abbreviation: z.string().min(1), displayName: z.string().min(1) }),
@@ -20,7 +18,6 @@ const competitionSchema = z.object({
 
 const eventSchema = z.object({
   id: z.string().min(1),
-  // ESPN omits the seconds, as in "2026-09-15T00:15Z".
   date: z.iso.datetime({ precision: -1 }),
   timeValid: z.boolean(),
   season: z.object({ year: z.number().int() }),
